@@ -231,5 +231,5 @@ abc-literacy-platform/
 
 | Роль | Email | Пароль |
 |---|---|---|
-| Администратор | `admin@abcliteracy.com` | `Admin123!` |
+| Администратор | `admin@abcliteracy.com` | `Admin@123456` |
 | Демо-родитель | `parent@demo.com` | `Demo1234` |
