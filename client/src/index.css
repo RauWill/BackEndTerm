@@ -1,0 +1,139 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    @apply bg-gray-50 text-gray-900;
+    font-family: 'Inter', 'Roboto', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .child-ui {
+    font-family: 'Nunito', 'Fredoka One', sans-serif;
+    background-color: #FFF9F0;
+  }
+}
+
+@layer components {
+  .btn-child {
+    @apply min-h-[56px] px-8 py-3 rounded-2xl font-bold text-lg
+           transition-all duration-150 active:scale-95 select-none
+           shadow-btn focus:outline-none focus:ring-4 focus:ring-offset-2;
+  }
+
+  .btn-child-primary {
+    @apply btn-child bg-brand-green text-white hover:bg-green-600
+           focus:ring-green-300;
+  }
+
+  .btn-child-yellow {
+    @apply btn-child bg-brand-yellow text-gray-900 hover:bg-yellow-400
+           focus:ring-yellow-300;
+  }
+
+  .btn-child-red {
+    @apply btn-child bg-brand-red text-white hover:bg-red-600
+           focus:ring-red-300;
+  }
+
+  .btn-child-blue {
+    @apply btn-child bg-brand-blue text-white hover:bg-blue-600
+           focus:ring-blue-300;
+  }
+
+  .card-child {
+    @apply bg-white rounded-3xl shadow-child p-6 border-2 border-transparent;
+  }
+
+  .card-child-hover {
+    @apply card-child cursor-pointer hover:border-brand-yellow hover:shadow-child-lg
+           transition-all duration-200 active:scale-[0.98];
+  }
+
+  .input-parent {
+    @apply w-full rounded-xl border border-gray-300 px-4 py-3 text-sm
+           focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent
+           transition placeholder-gray-400 bg-white;
+  }
+
+  .btn-parent {
+    @apply px-6 py-2.5 rounded-xl font-semibold text-sm transition-all duration-150
+           active:scale-95 focus:outline-none focus:ring-2 focus:ring-offset-2;
+  }
+
+  .btn-parent-primary {
+    @apply btn-parent bg-blue-600 text-white hover:bg-blue-700 focus:ring-blue-500;
+  }
+
+  .btn-parent-secondary {
+    @apply btn-parent bg-white text-gray-700 border border-gray-300 hover:bg-gray-50
+           focus:ring-gray-400;
+  }
+
+  .btn-parent-danger {
+    @apply btn-parent bg-red-500 text-white hover:bg-red-600 focus:ring-red-400;
+  }
+
+  .skeleton {
+    @apply animate-pulse bg-gray-200 rounded-lg;
+  }
+
+  .badge-shimmer {
+    background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%);
+    background-size: 200% 100%;
+    @apply animate-shimmer;
+  }
+
+  .exercise-option {
+    @apply min-h-[56px] px-6 py-3 rounded-2xl border-4 border-gray-200 bg-white
+           font-bold text-lg text-gray-800 cursor-pointer select-none
+           transition-all duration-150 hover:border-brand-blue hover:bg-blue-50
+           active:scale-95 focus:outline-none focus:ring-4 focus:ring-blue-300;
+  }
+
+  .exercise-option-correct {
+    @apply border-brand-green bg-green-50 text-green-800;
+  }
+
+  .exercise-option-wrong {
+    @apply border-brand-red bg-red-50 text-red-800;
+  }
+
+  .node-complete {
+    @apply bg-brand-green border-green-600;
+  }
+
+  .node-active {
+    @apply bg-brand-yellow border-yellow-500 animate-bounce-slow;
+  }
+
+  .node-locked {
+    @apply bg-gray-300 border-gray-400 opacity-60;
+  }
+}
+
+@layer utilities {
+  .text-shadow {
+    text-shadow: 0 2px 4px rgba(0,0,0,0.15);
+  }
+
+  .safe-top {
+    padding-top: env(safe-area-inset-top);
+  }
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}

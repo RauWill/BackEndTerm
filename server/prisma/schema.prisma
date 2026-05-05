@@ -1,0 +1,225 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  PARENT
+  ADMIN
+}
+
+enum ExerciseType {
+  PHONICS
+  HANDWRITING
+  SIGHT_WORDS
+  VOCABULARY
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum NotificationType {
+  ACHIEVEMENT
+  STREAK_AT_RISK
+  WEEKLY_SUMMARY
+  BADGE_EARNED
+  LEVEL_UP
+}
+
+model User {
+  id            String         @id @default(uuid())
+  email         String         @unique
+  password      String
+  name          String
+  role          Role           @default(PARENT)
+  isOnboarded   Boolean        @default(false)
+  audioEnabled  Boolean        @default(true)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  children      Child[]
+  refreshTokens RefreshToken[]
+  notifications Notification[]
+
+  @@index([email])
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([token])
+}
+
+model Child {
+  id             String           @id @default(uuid())
+  name           String
+  age            Int
+  avatar         String           @default("owl")
+  parentId       String
+  parent         User             @relation(fields: [parentId], references: [id], onDelete: Cascade)
+  currentLevel   Int              @default(1)
+  xpPoints       Int              @default(0)
+  dailyStreak    Int              @default(0)
+  lastActiveDate DateTime?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  progress       LessonProgress[]
+  badges         ChildBadge[]
+  results        ExerciseResult[]
+
+  @@index([parentId])
+  @@index([xpPoints])
+  @@index([age])
+}
+
+model Unit {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  order       Int
+  isPublished Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  lessons     Lesson[]
+
+  @@index([order])
+  @@index([isPublished])
+}
+
+model Lesson {
+  id          String           @id @default(uuid())
+  title       String
+  description String?
+  unitId      String
+  unit        Unit             @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  order       Int
+  xpReward    Int              @default(10)
+  isPublished Boolean          @default(false)
+  difficulty  Difficulty       @default(EASY)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  exercises   Exercise[]
+  progress    LessonProgress[]
+
+  @@index([unitId])
+  @@index([order])
+  @@index([isPublished])
+  @@index([difficulty])
+}
+
+model Exercise {
+  id        String           @id @default(uuid())
+  lessonId  String
+  lesson    Lesson           @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  type      ExerciseType
+  order     Int
+  question  String
+  answer    String
+  options   Json?
+  imageUrl  String?
+  audioUrl  String?
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+  results   ExerciseResult[]
+
+  @@index([lessonId])
+  @@index([type])
+}
+
+model LessonProgress {
+  id          String    @id @default(uuid())
+  childId     String
+  child       Child     @relation(fields: [childId], references: [id], onDelete: Cascade)
+  lessonId    String
+  lesson      Lesson    @relation(fields: [lessonId], references: [id])
+  stars       Int       @default(0)
+  xpEarned    Int       @default(0)
+  completedAt DateTime?
+  attempts    Int       @default(0)
+  accuracy    Float     @default(0)
+  timeSpent   Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([childId, lessonId])
+  @@index([childId])
+  @@index([lessonId])
+}
+
+model ExerciseResult {
+  id         String   @id @default(uuid())
+  childId    String
+  child      Child    @relation(fields: [childId], references: [id], onDelete: Cascade)
+  exerciseId String
+  exercise   Exercise @relation(fields: [exerciseId], references: [id])
+  isCorrect  Boolean
+  timeTaken  Int
+  createdAt  DateTime @default(now())
+
+  @@index([childId])
+  @@index([exerciseId])
+}
+
+model Badge {
+  id          String       @id @default(uuid())
+  name        String       @unique
+  description String
+  iconEmoji   String
+  condition   String
+  createdAt   DateTime     @default(now())
+  children    ChildBadge[]
+}
+
+model ChildBadge {
+  id       String   @id @default(uuid())
+  childId  String
+  child    Child    @relation(fields: [childId], references: [id], onDelete: Cascade)
+  badgeId  String
+  badge    Badge    @relation(fields: [badgeId], references: [id])
+  earnedAt DateTime @default(now())
+
+  @@unique([childId, badgeId])
+  @@index([childId])
+}
+
+model Notification {
+  id        String           @id @default(uuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      NotificationType
+  title     String
+  message   String
+  isRead    Boolean          @default(false)
+  metadata  Json?
+  createdAt DateTime         @default(now())
+
+  @@index([userId])
+  @@index([isRead])
+}
+
+model AdminLog {
+  id         String   @id @default(uuid())
+  adminId    String
+  adminName  String
+  action     String
+  resource   String
+  resourceId String?
+  before     Json?
+  after      Json?
+  createdAt  DateTime @default(now())
+
+  @@index([adminId])
+  @@index([createdAt])
+}
